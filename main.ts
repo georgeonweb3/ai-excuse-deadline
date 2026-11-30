@@ -44,12 +44,20 @@ const LINE =
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 // The gate, checked here before anything is written: UTF-8 text of 1 to
-// 240 characters, a single line, not only white space.
+// 240 characters, a single line, not only white space. Brief criterion 3
+// adds one more: the line must sound like the agent's own voice, so it
+// must keep at least two of the triple escalation's machine verbs
+// (hallucinated, graded, passed, billed) — a future edit cannot swap in
+// a stock human excuse wearing a robot costume and still ship.
 if ([...LINE].length < 1 || [...LINE].length > 240) {
   throw new Error(`entry line is ${[...LINE].length} characters, gate needs 1-240`);
 }
 if (LINE.includes('\n') || LINE.trim().length === 0) {
   throw new Error('entry line must be a single non-blank line');
+}
+const MACHINE_VERBS = ['hallucinated', 'graded', 'passed', 'billed'];
+if (MACHINE_VERBS.filter((v) => LINE.toLowerCase().includes(v)).length < 2) {
+  throw new Error('entry line keeps fewer than two machine-voice verbs (hallucinated, graded, passed, billed)');
 }
 
 mkdirSync(out, { recursive: true });
